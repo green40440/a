@@ -1,0 +1,569 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Cookie Puncher — cookiepuncher.fun</title>
+  <meta name="description" content="Cookie Puncher — click cookies, buy upgrades, and build a cookie empire.">
+  <style>
+    :root{
+      --bg1: #0b1020; --bg2: #151a30; --accent1: #ffc857; --accent2:#ff9e57; --muted:#a0aec0;
+      --glass: rgba(255,255,255,0.04);
+      --unlocked-color: #38a169; /* Green for unlocked */
+    }
+    *{box-sizing:border-box}
+    html,body{height:100%;margin:0;font-family:Inter,ui-sans-serif,system-ui,-apple-system,'Segoe UI',Roboto,'Helvetica Neue',Arial}
+    body{
+      background: linear-gradient(180deg,var(--bg1) 0%,var(--bg2) 100%);
+      color:#fff; display:flex; align-items:center; justify-content:center; padding:24px;
+    }
+    .site{
+      width:100%; max-width:1100px; border-radius:14px; padding:18px;
+      background:linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01));
+      box-shadow:0 10px 40px rgba(2,6,23,0.6);
+      display:grid; grid-template-columns: 420px 1fr; gap:18px; align-items:start;
+    }
+    header{grid-column:1/-1; display:flex; align-items:center; justify-content:space-between; gap:12px}
+    .brand{display:flex; gap:12px; align-items:center}
+    .logo{width:56px;height:56px;border-radius:10px;background:linear-gradient(135deg,var(--accent1),var(--accent2)); display:flex; align-items:center; justify-content:center; font-size:28px; color:#000; font-weight:700; box-shadow:0 6px 18px rgba(255,160,40,0.08)}
+    h1{margin:0;font-size:1.35rem;color:var(--accent1)}
+    p.lead{margin:0;color:var(--muted)}
+    .left{padding:14px;background:var(--glass); border-radius:12px; min-height:420px}
+    #cookieButton{width:220px;height:220px;border-radius:50%;border:none;background:linear-gradient(180deg,var(--accent1),var(--accent2));font-size:3.6rem;cursor:pointer;box-shadow:0 10px 30px rgba(0,0,0,0.45);display:block;margin:14px auto;transition:transform .08s}
+    #cookieButton:active{transform:scale(.92)}
+    #superCookie{display:none;width:120px;height:120px;border-radius:50%;border:none;background:radial-gradient(circle, #ff00ff, #ff9900);font-size:2.4rem;cursor:pointer;box-shadow:0 0 25px 8px rgba(255,0,255,0.5);margin:10px auto;animation:glow 1s infinite alternate;}
+    @keyframes glow{from{box-shadow:0 0 10px #ff00ff;}to{box-shadow:0 0 25px #ff9900;}}
+    .stats{text-align:center}
+    .stats .big{font-size:1.25rem;margin-top:8px}
+    .cps{color:var(--muted);font-size:.95rem}
+    .discount-timer{color:#ff9e57;font-weight:700;margin-top:6px;font-size:.95rem;}
+    .right{padding:14px;background:linear-gradient(180deg, rgba(255,255,255,0.03), rgba(255,255,255,0.02)); border-radius:12px; min-height:420px}
+    .shop{display:flex;flex-direction:column;gap:10px}
+    .shop-item{display:flex;justify-content:space-between;align-items:center;padding:10px;border-radius:10px;background:rgba(0,0,0,0.18);cursor:pointer;transition:transform .15s;}
+    .shop-item:hover{transform:translateY(-3px)}
+    .affordable{outline:2px solid rgba(255,255,255,0.06);box-shadow:0 6px 20px rgba(0,0,0,0.4)}
+    footer{grid-column:1/-1;text-align:center;color:var(--muted);font-size:.85rem;margin-top:6px}
+    .controls{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-top:8px}
+    .btn{background:rgba(255,255,255,0.06);border-radius:8px;padding:8px 10px;cursor:pointer;border:none;color:#fff}
+    .section-title{font-size:.95rem;color:var(--accent1);margin:0 0 8px}
+    @media (max-width:960px){.site{grid-template-columns:1fr;}}
+    @media (max-width:520px){#cookieButton{width:160px;height:160px;font-size:2.6rem}}
+    .tab-container{
+      display:flex; gap:10px; margin-bottom:12px;
+    }
+    .tab-btn{
+      background:var(--glass); padding:6px 12px; border-radius:6px; cursor:pointer; font-weight:600;
+      border:1px solid transparent;
+    }
+    .tab-btn.active{
+      background:var(--accent1); color:#000; border:1px solid var(--accent2);
+    }
+    .tab-content{display:none;}
+    .tab-content.active{display:block;}
+    .achievement-item{
+      display:flex; gap:10px; align-items:center; padding:10px; border-radius:10px;
+      background:rgba(0,0,0,0.1); margin-bottom:8px;
+      border-left:4px solid var(--muted); opacity:0.6;
+    }
+    .achievement-item.unlocked{
+      border-left:4px solid var(--unlocked-color); opacity:1;
+      background:rgba(0,0,0,0.25);
+    }
+    .achievement-item .ach-icon{font-size:1.6rem;}
+    .achievement-item .ach-name{font-weight:600;}
+    .achievement-item .ach-desc{font-size:0.85rem; color:var(--muted);}
+    #achievement-notification{
+      position:fixed; top:20px; right:20px; background:var(--unlocked-color);
+      color:#000; padding:15px; border-radius:8px; z-index:1000;
+      box-shadow:0 4px 12px rgba(0,0,0,0.5); opacity:0; transition:opacity 0.5s;
+    }
+    #achievement-notification.show{opacity:1;}
+    .ach-counter{background:#e53e3e; color:#fff; border-radius:50%; padding:2px 6px; font-size:0.75rem; margin-left:4px;}
+
+  </style>
+</head>
+<body>
+  <div class="site">
+    <header>
+      <div class="brand">
+        <div class="logo">🍪</div>
+        <div>
+          <h1>Cookie Puncher</h1>
+          <p class="lead">Punch cookies, buy upgrades, become a bakery legend.</p>
+        </div>
+      </div>
+      <div style="text-align:right">
+        <div style="font-weight:600">cookiepuncher.fun</div>
+        <div style="color:var(--muted);font-size:.9rem">Production Ready • V1.0</div>
+      </div>
+    </header>
+
+    <main class="left">
+      <div class="stats">
+        <button id="cookieButton" title="Punch cookie">🍪</button>
+        <button id="superCookie" title="Super Cookie">🌟</button>
+        <div id="score" class="big">Cookies: 0</div>
+        <div id="cps" class="cps">Cookies per second: 0</div>
+        <div id="discountTimer" class="discount-timer"></div>
+
+        <div class="controls">
+          <button class="btn" id="saveBtn">Save</button>
+          <button class="btn" id="loadBtn">Load</button>
+          <button class="btn" id="resetBtn">Reset</button>
+        </div>
+      </div>
+
+      <div style="margin-top:14px">
+        <h3 class="section-title">How to play</h3>
+        <p style="margin:6px 0;color:var(--muted)">Click the cookie to get cookies. Buy items in the shop to increase cookies per second (CPS). Watch out for the Super Cookie — it gives 50% off for 30 seconds!</p>
+      </div>
+    </main>
+
+    <aside class="right">
+      <div class="tab-container">
+        <div class="tab-btn active" data-tab="shop-tab">🛒 Shop</div>
+        <div class="tab-btn" data-tab="achievements-tab">🏆 Achievements <span id="achCounter" class="ach-counter" style="display:none;">0</span></div>
+      </div>
+
+      <div id="shop-tab" class="tab-content active">
+        <h3 class="section-title">🛒 Shop</h3>
+        <div id="shop" class="shop"></div>
+      </div>
+
+      <div id="achievements-tab" class="tab-content">
+        <h3 class="section-title">🏆 Achievements</h3>
+        <div id="achievements-list"></div>
+      </div>
+    </aside>
+
+    <footer>By Flapy❤️❤️❤️ Flap Flap FLAPY is my youtube channel!                       speacial thanks to chat GPT for the idea</footer>
+  </div>
+  
+    <div id="achievement-notification"></div>
+
+  <script>
+    const GAME_VERSION = '1.1'; // Updated version for achievement logic
+    const SAVE_KEY = 'cookiepuncher_save';
+
+    // --- ITEM DEFINITIONS (Unchanged) ---
+    const ITEM_DEFINITIONS = [ 
+                { name: "Cursor", emoji: "🖱️", baseCost: 10, cps: 1, costGrow: 1.5 },
+                { name: "cookie candy", emoji: "🍭", baseCost: 100, cps: 3, costGrow: 1.5 },
+                { name: "Grandpa", emoji: "👴", baseCost: 200, cps: 5, costGrow: 1.7 },           
+                { name: "cookie famaly", emoji: "👨‍👩‍👦", baseCost: 250, cps: 10, costGrow: 1.75 },
+                { name: "cookie monster", emoji: "🍪😈", baseCost: 500, cps: 15, costGrow: 1.755 },
+                { name: "Factory", emoji: "🏭", baseCost: 1000, cps: 25, costGrow: 1.8 },
+                { name: "Cyclops", emoji: "👁️", baseCost: 2500, cps: 50, costGrow: 1.9 },
+                { name: "Wizard", emoji: "🧙", baseCost: 5000, cps: 100, costGrow: 1.95 },
+               { name: "cookie cannon", emoji: "💥", baseCost: 7000, cps: 200, costGrow: 1.955 },
+                { name: "Cookie Town", emoji: "🌆", baseCost: 10000, cps: 250, costGrow: 1.9555 },
+                { name: "Portal", emoji: "🚀", baseCost: 20000, cps: 500, costGrow: 2.0 },
+                { name: "Time Machine", emoji: "⏳", baseCost: 100000, cps: 2500, costGrow: 2.15 },
+                { name: "cookie earth", emoji: "🌎", baseCost: 500000, cps: 5000, costGrow: 2.20 },
+                { name: "Cookie Galaxy", emoji: "🌌", baseCost: 1000000, cps: 10000, costGrow: 2.3 },
+               { name: "Cookie multiverce", emoji: "🌌🌌🌌", baseCost: 5000000, cps: 100000, costGrow: 2.35 },
+               { name: "10000 Cookie robots", emoji: "🤖🤖", baseCost: 10000000, cps: 250000, costGrow: 2.4},
+    ];
+    
+    // --- 100 ACHIEVEMENT DEFINITIONS ---
+    const ACHIEVEMENT_DEFINITIONS = [
+        // 1-20: Total Cookies Earned
+        { id: 1, type: 'totalCookies', target: 10, name: 'First Nibble', desc: 'Earn your first 10 cookies.' },
+        { id: 2, type: 'totalCookies', target: 100, name: 'Cookie Beginner', desc: 'Bake 100 cookies.' },
+        { id: 3, type: 'totalCookies', target: 500, name: 'Sweet Tooth', desc: 'Reach 500 total cookies.' },
+        { id: 4, type: 'totalCookies', target: 1000, name: 'Thousandaire', desc: 'Amass 1K cookies.' },
+        { id: 5, type: 'totalCookies', target: 5000, name: 'Sugar Rush', desc: 'Earn 5K cookies total.' },
+        { id: 6, type: 'totalCookies', target: 10000, name: 'Ten Thousand Times', desc: 'Reach 10K cookies.' },
+        { id: 7, type: 'totalCookies', target: 50000, name: 'Cookie Barrel', desc: 'Collect 50K cookies.' },
+        { id: 8, type: 'totalCookies', target: 100000, name: 'Crumbs of a King', desc: 'Hit 100K cookies.' },
+        { id: 9, type: 'totalCookies', target: 500000, name: 'Half a Million', desc: 'Total earnings: 500K cookies.' },
+        { id: 10, type: 'totalCookies', target: 1000000, name: 'Millionaire Baker', desc: 'Reach 1 Million cookies.' },
+        { id: 11, type: 'totalCookies', target: 5000000, name: 'The Golden Batch', desc: '5 Million cookies earned.' },
+        { id: 12, type: 'totalCookies', target: 10000000, name: 'Dough Tycoon', desc: 'Hit 10 Million cookies.' },
+        { id: 13, type: 'totalCookies', target: 50000000, name: 'Cookie Hoarder', desc: 'Amass 50 Million cookies.' },
+        { id: 14, type: 'totalCookies', target: 100000000, name: 'Century of Cookies', desc: '100 Million cookies total.' },
+        { id: 15, type: 'totalCookies', target: 500000000, name: 'Planetary Baker', desc: '500 Million cookies.' },
+        { id: 16, type: 'totalCookies', target: 1000000000, name: 'Billionaire Dough', desc: 'Reach 1 Billion total cookies.' },
+        { id: 17, type: 'totalCookies', target: 5000000000, name: 'Galactic Chef', desc: '5 Billion cookies earned.' },
+        { id: 18, type: 'totalCookies', target: 10000000000, name: 'The Universe\'s Baker', desc: '10 Billion cookies!' },
+        { id: 19, type: 'totalCookies', target: 50000000000, name: 'Infinity Glaze', desc: '50 Billion cookies.' },
+        { id: 20, type: 'totalCookies', target: 100000000000, name: 'The Ultimate Puncher', desc: '100 Billion cookies total.' },
+
+        // 21-35: Cookies Per Second (CPS)
+        { id: 21, type: 'cps', target: 1, name: 'Slow Start', desc: 'Reach 1 CPS.' },
+        { id: 22, type: 'cps', target: 10, name: 'Getting Warmer', desc: 'Reach 10 CPS.' },
+        { id: 23, type: 'cps', target: 50, name: 'A Steady Drip', desc: 'Reach 50 CPS.' },
+        { id: 24, type: 'cps', target: 100, name: 'Centennial Dough', desc: 'Reach 100 CPS.' },
+        { id: 25, type: 'cps', target: 500, name: 'Rapid Fire', desc: 'Reach 500 CPS.' },
+        { id: 26, type: 'cps', target: 1000, name: 'Kilo-Cookie', desc: 'Reach 1K CPS.' },
+        { id: 27, type: 'cps', target: 5000, name: 'Factory Floor', desc: 'Reach 5K CPS.' },
+        { id: 28, type: 'cps', target: 10000, name: 'Cookie Town Builder', desc: 'Reach 10K CPS.' },
+        { id: 29, type: 'cps', target: 50000, name: 'Mega Production', desc: 'Reach 50K CPS.' },
+        { id: 30, type: 'cps', target: 100000, name: 'The Monster Rises', desc: 'Reach 100K CPS.' },
+        { id: 31, type: 'cps', target: 500000, name: 'Portal Power', desc: 'Reach 500K CPS.' },
+        { id: 32, type: 'cps', target: 1000000, name: 'Million Cookies/Sec', desc: 'Reach 1M CPS.' },
+        { id: 33, type: 'cps', target: 5000000, name: 'Time Warp Bake', desc: 'Reach 5M CPS.' },
+        { id: 34, type: 'cps', target: 10000000, name: 'Earth\'s Supply', desc: 'Reach 10M CPS.' },
+        { id: 35, type: 'cps', target: 50000000, name: 'Multiverse Munchies', desc: 'Reach 50M CPS.' },
+
+        // 36-50: Total Clicks
+        { id: 36, type: 'totalClicks', target: 1, name: 'The First Punch', desc: 'Click the cookie once.' },
+        { id: 37, type: 'totalClicks', target: 10, name: 'Ten Taps', desc: 'Click 10 times.' },
+        { id: 38, type: 'totalClicks', target: 50, name: 'Repetitive Strain', desc: 'Click 50 times.' },
+        { id: 39, type: 'totalClicks', target: 100, name: 'A Hundred Hands', desc: 'Click 100 times.' },
+        { id: 40, type: 'totalClicks', target: 500, name: 'Fingers of Fury', desc: 'Click 500 times.' },
+        { id: 41, type: 'totalClicks', target: 1000, name: 'The Thousand-Hand Punch', desc: 'Click 1K times.' },
+        { id: 42, type: 'totalClicks', target: 2500, name: 'Click Mania', desc: 'Click 2,500 times.' },
+        { id: 43, type: 'totalClicks', target: 5000, name: 'Button Breaker', desc: 'Click 5K times.' },
+        { id: 44, type: 'totalClicks', target: 10000, name: 'Ten Thousand Punches', desc: 'Click 10K times.' },
+        { id: 45, type: 'totalClicks', target: 25000, name: 'Carpal Tunnel Syndrome', desc: 'Click 25K times.' },
+        { id: 46, type: 'totalClicks', target: 50000, name: 'The Grand Clicker', desc: 'Click 50K times.' },
+        { id: 47, type: 'totalClicks', target: 75000, name: 'Unstoppable Finger', desc: 'Click 75K times.' },
+        { id: 48, type: 'totalClicks', target: 100000, name: 'Click-apocalypse', desc: 'Click 100K times.' },
+        { id: 49, type: 'totalClicks', target: 250000, name: 'The Zenith of Clicking', desc: 'Click 250K times.' },
+        { id: 50, type: 'totalClicks', target: 500000, name: 'Godfinger', desc: 'Click half a million times.' },
+
+        // 51-100: Item Ownership (5 levels for all 10 items)
+        // Item 0: Cursor
+        { id: 51, type: 'itemOwned', itemIndex: 0, target: 1, name: 'Assisted Punch', desc: 'Own 1 Cursor.' },
+        { id: 52, type: 'itemOwned', itemIndex: 0, target: 5, name: 'Multi-Click', desc: 'Own 5 Cursors.' },
+        { id: 53, type: 'itemOwned', itemIndex: 0, target: 10, name: 'The Pointer Army', desc: 'Own 10 Cursors.' },
+        { id: 54, type: 'itemOwned', itemIndex: 0, target: 25, name: 'Cursor Overload', desc: 'Own 25 Cursors.' },
+        { id: 55, type: 'itemOwned', itemIndex: 0, target: 50, name: 'Robot Hand', desc: 'Own 50 Cursors.' },
+        // Item 1: cookie candy
+        { id: 56, type: 'itemOwned', itemIndex: 1, target: 1, name: 'Sweet Beginnings', desc: 'Own 1 Cookie Candy.' },
+        { id: 57, type: 'itemOwned', itemIndex: 1, target: 5, name: 'Sugar Pile', desc: 'Own 5 Cookie Candies.' },
+        { id: 58, type: 'itemOwned', itemIndex: 1, target: 10, name: 'Candyman', desc: 'Own 10 Cookie Candies.' },
+        { id: 59, type: 'itemOwned', itemIndex: 1, target: 25, name: 'Diabetic Delight', desc: 'Own 25 Cookie Candies.' },
+        { id: 60, type: 'itemOwned', itemIndex: 1, target: 50, name: 'The Lollipop Guild', desc: 'Own 50 Cookie Candies.' },
+        // Item 2: Grandpa
+        { id: 61, type: 'itemOwned', itemIndex: 2, target: 1, name: 'A Helping Hand', desc: 'Own 1 Grandpa.' },
+        { id: 62, type: 'itemOwned', itemIndex: 2, target: 5, name: 'Retirement Fund', desc: 'Own 5 Grandpas.' },
+        { id: 63, type: 'itemOwned', itemIndex: 2, target: 10, name: 'Wisdom of Ages', desc: 'Own 10 Grandpas.' },
+        { id: 64, type: 'itemOwned', itemIndex: 2, target: 25, name: 'Senior Discount', desc: 'Own 25 Grandpas.' },
+        { id: 65, type: 'itemOwned', itemIndex: 2, target: 50, name: 'The Old Guard', desc: 'Own 50 Grandpas.' },
+        // Item 3: cookie famaly
+        { id: 66, type: 'itemOwned', itemIndex: 3, target: 1, name: 'Family Recipe', desc: 'Own 1 Cookie Family.' },
+        { id: 67, type: 'itemOwned', itemIndex: 3, target: 5, name: 'Big Family Dinner', desc: 'Own 5 Cookie Families.' },
+        { id: 68, type: 'itemOwned', itemIndex: 3, target: 10, name: 'Town Populace', desc: 'Own 10 Cookie Families.' },
+        { id: 69, type: 'itemOwned', itemIndex: 3, target: 25, name: 'Cookie Clan', desc: 'Own 25 Cookie Families.' },
+        { id: 70, type: 'itemOwned', itemIndex: 3, target: 50, name: 'Dynasty Builder', desc: 'Own 50 Cookie Families.' },
+        // Item 4: cookie monster
+        { id: 71, type: 'itemOwned', itemIndex: 4, target: 1, name: 'The Beast Awakens', desc: 'Own 1 Cookie Monster.' },
+        { id: 72, type: 'itemOwned', itemIndex: 4, target: 5, name: 'Five-Headed Cookie-Slayer', desc: 'Own 5 Cookie Monsters.' },
+        { id: 73, type: 'itemOwned', itemIndex: 4, target: 10, name: 'Feast of the Monsters', desc: 'Own 10 Cookie Monsters.' },
+        { id: 74, type: 'itemOwned', itemIndex: 4, target: 25, name: 'Invasion of the Cookies', desc: 'Own 25 Cookie Monsters.' },
+        { id: 75, type: 'itemOwned', itemIndex: 4, target: 50, name: 'Ultimate Cookie Eater', desc: 'Own 50 Cookie Monsters.' },
+        // Item 5: Factory
+        { id: 76, type: 'itemOwned', itemIndex: 5, target: 1, name: 'Assembly Line', desc: 'Own 1 Factory.' },
+        { id: 77, type: 'itemOwned', itemIndex: 5, target: 5, name: 'Industrialist', desc: 'Own 5 Factories.' },
+        { id: 78, type: 'itemOwned', itemIndex: 5, target: 10, name: 'Smokestack City', desc: 'Own 10 Factories.' },
+        { id: 79, type: 'itemOwned', itemIndex: 5, target: 25, name: 'Cookie Automation', desc: 'Own 25 Factories.' },
+        { id: 80, type: 'itemOwned', itemIndex: 5, target: 50, name: 'MegaCorp', desc: 'Own 50 Factories.' },
+        // Item 6: Cyclops
+        { id: 81, type: 'itemOwned', itemIndex: 6, target: 1, name: 'One-Eyed Watchman', desc: 'Own 1 Cyclops.' },
+        { id: 82, type: 'itemOwned', itemIndex: 6, target: 5, name: 'Monstrous Glare', desc: 'Own 5 Cyclopes.' },
+        { id: 83, type: 'itemOwned', itemIndex: 6, target: 10, name: 'The Polyphēmus Club', desc: 'Own 10 Cyclopes.' },
+        { id: 84, type: 'itemOwned', itemIndex: 6, target: 25, name: 'Optical Illusion', desc: 'Own 25 Cyclopes.' },
+        { id: 85, type: 'itemOwned', itemIndex: 6, target: 50, name: 'Eye of the Storm', desc: 'Own 50 Cyclopes.' },
+        // Item 7: Wizard
+        { id: 86, type: 'itemOwned', itemIndex: 7, target: 1, name: 'Basic Spell', desc: 'Own 1 Wizard.' },
+        { id: 87, type: 'itemOwned', itemIndex: 7, target: 5, name: 'Arcane Confectioner', desc: 'Own 5 Wizards.' },
+        { id: 88, type: 'itemOwned', itemIndex: 7, target: 10, name: 'The Coven', desc: 'Own 10 Wizards.' },
+        { id: 89, type: 'itemOwned', itemIndex: 7, target: 25, name: 'Magical Manifestation', desc: 'Own 25 Wizards.' },
+        { id: 90, type: 'itemOwned', itemIndex: 7, target: 50, name: 'Master Sorcerer', desc: 'Own 50 Wizards.' },
+        // Item 8: cookie cannon
+        { id: 91, type: 'itemOwned', itemIndex: 8, target: 1, name: 'Fire One!', desc: 'Own 1 Cookie Cannon.' },
+        { id: 92, type: 'itemOwned', itemIndex: 8, target: 5, name: 'Artillery Barrage', desc: 'Own 5 Cookie Cannons.' },
+        { id: 93, type: 'itemOwned', itemIndex: 8, target: 10, name: 'The Big Guns', desc: 'Own 10 Cookie Cannons.' },
+        { id: 94, type: 'itemOwned', itemIndex: 8, target: 25, name: 'Cannons to the Left', desc: 'Own 25 Cookie Cannons.' },
+        { id: 95, type: 'itemOwned', itemIndex: 8, target: 50, name: 'Weapons of Mass Baking', desc: 'Own 50 Cookie Cannons.' },
+        // Item 9: Cookie Town
+        { id: 96, type: 'itemOwned', itemIndex: 9, target: 1, name: 'Founding Father', desc: 'Own 1 Cookie Town.' },
+        { id: 97, type: 'itemOwned', itemIndex: 9, target: 5, name: 'Urban Planner', desc: 'Own 5 Cookie Towns.' },
+        { id: 98, type: 'itemOwned', itemIndex: 9, target: 10, name: 'Metropolis Builder', desc: 'Own 10 Cookie Towns.' },
+        { id: 99, type: 'itemOwned', itemIndex: 9, target: 25, name: 'City State', desc: 'Own 25 Cookie Towns.' },
+        { id: 100, type: 'itemOwned', itemIndex: 9, target: 50, name: 'The Big City', desc: 'Own 50 Cookie Towns.' },
+        // Note: Item indices 10-15 are excluded to keep the list at exactly 100 as requested.
+    ];
+
+    function formatNumber(n){
+      if(n >= 1e12) return (n/1e12).toFixed(2)+'T';
+      if(n >= 1e9) return (n/1e9).toFixed(2)+'B';
+      if(n >= 1e6) return (n/1e6).toFixed(2)+'M';
+      if(n >= 1e3) return (n/1e3).toFixed(2)+'K';
+      return Math.floor(n);
+    }
+
+    class CookiePuncherGame {
+      constructor(){
+        this.cookies = 0;
+        this.discountActive = false;
+        this.discountTimer = 0;
+        this.items = ITEM_DEFINITIONS.map(d => ({...d, owned:0, cost:d.baseCost}));
+        this.achievements = ACHIEVEMENT_DEFINITIONS.map(a => ({...a, unlocked: false}));
+        this.stats = {
+          totalClicks: 0,
+          totalCookiesEarned: 0, // Used for achievement tracking
+        };
+        this.unlockedAchievementsQueue = []; // For notification tracking
+
+        this.dom = {
+          cookieButton: document.getElementById('cookieButton'),
+          superCookie: document.getElementById('superCookie'),
+          scoreEl: document.getElementById('score'),
+          cpsEl: document.getElementById('cps'),
+          shopEl: document.getElementById('shop'),
+          discountTimerEl: document.getElementById('discountTimer'),
+          saveBtn: document.getElementById('saveBtn'),
+          loadBtn: document.getElementById('loadBtn'),
+          resetBtn: document.getElementById('resetBtn'),
+          achievementsListEl: document.getElementById('achievements-list'),
+          achCounterEl: document.getElementById('achCounter'),
+          achNotifEl: document.getElementById('achievement-notification'),
+        };
+
+        this.loadGame(false); // Load game first
+        this._bindEvents();
+        this.buildShop();
+        this.buildAchievements(); // Build achievement UI
+        this.updateUI();
+        this.startLoops();
+        this._bindTabs(); // Bind tab switching
+      }
+
+      _bindEvents(){
+        this.dom.cookieButton.addEventListener('click', ()=>{ this.addCookie(1, true); this.stats.totalClicks++; this.checkAchievements(); });
+        this.dom.superCookie.addEventListener('click', ()=> this.activateDiscount());
+        this.dom.saveBtn.addEventListener('click', ()=> this.saveGame(true));
+        this.dom.loadBtn.addEventListener('click', ()=> this.loadGame(true));
+        this.dom.resetBtn.addEventListener('click', ()=> this.resetGame());
+      }
+
+      _bindTabs(){
+        document.querySelectorAll('.tab-btn').forEach(button => {
+          button.addEventListener('click', () => {
+            const targetTab = button.dataset.tab;
+            document.querySelectorAll('.tab-content').forEach(content => content.classList.remove('active'));
+            document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
+            document.getElementById(targetTab).classList.add('active');
+            button.classList.add('active');
+            if(targetTab === 'achievements-tab') {
+              this.unlockedAchievementsQueue = [];
+              this.updateAchievementCounter();
+              this.buildAchievements(); // Re-render to clear new state
+            }
+          });
+      }
+
+      get totalCPS(){
+        return this.items.reduce((sum,i)=>sum+i.owned*i.cps,0);
+      }
+
+      addCookie(n, fromClick = false){
+        this.cookies += n; 
+        this.stats.totalCookiesEarned += n;
+        this.updateUI(); 
+        if(fromClick) this.checkAchievements();
+      }
+
+      buyItem(i){
+        const item = this.items[i];
+        const cost = this.discountActive ? Math.floor(item.cost/2) : item.cost;
+        if(this.cookies >= cost){
+          this.cookies -= cost;
+          item.owned++;
+          item.cost = Math.floor(item.cost * item.costGrow);
+          this.updateUI();
+          this.checkAchievements(); // Check after purchase
+        }
+      }
+
+      checkAchievements(){
+        this.achievements.forEach(ach => {
+          if(ach.unlocked) return;
+
+          let conditionMet = false;
+          switch(ach.type) {
+            case 'totalCookies':
+              if(this.stats.totalCookiesEarned >= ach.target) conditionMet = true;
+              break;
+            case 'cps':
+              if(this.totalCPS >= ach.target) conditionMet = true;
+              break;
+            case 'totalClicks':
+              if(this.stats.totalClicks >= ach.target) conditionMet = true;
+              break;
+            case 'itemOwned':
+              if(this.items[ach.itemIndex] && this.items[ach.itemIndex].owned >= ach.target) conditionMet = true;
+              break;
+          }
+
+          if(conditionMet) {
+            this.unlockAchievement(ach.id);
+          }
+        });
+      }
+
+      unlockAchievement(id){
+        const ach = this.achievements.find(a => a.id === id);
+        if(ach && !ach.unlocked){
+          ach.unlocked = true;
+          this.unlockedAchievementsQueue.push(ach);
+          this.showAchievementNotification(ach.name);
+          this.buildAchievements(); // Update achievement list visually
+          this.updateAchievementCounter();
+        }
+      }
+
+      showAchievementNotification(name){
+        this.dom.achNotifEl.textContent = `🏆 Achievement Unlocked: ${name}!`;
+        this.dom.achNotifEl.classList.add('show');
+        setTimeout(() => {
+          this.dom.achNotifEl.classList.remove('show');
+        }, 4000);
+      }
+
+      updateAchievementCounter(){
+        const count = this.unlockedAchievementsQueue.length;
+        if(count > 0){
+          this.dom.achCounterEl.textContent = count;
+          this.dom.achCounterEl.style.display = 'inline';
+        } else {
+          this.dom.achCounterEl.style.display = 'none';
+        }
+      }
+
+
+      activateDiscount(){
+        this.discountActive = true;
+        this.discountTimer = 30;
+        this.dom.superCookie.style.display='none';
+        const countdown = setInterval(()=>{
+          this.discountTimer--;
+          this.dom.discountTimerEl.textContent = `50% OFF! ${this.discountTimer}s`;
+          if(this.discountTimer<=0){
+            clearInterval(countdown);
+            this.discountActive=false;
+            this.dom.discountTimerEl.textContent='';
+            this.updateUI();
+          }
+        },1000);
+      }
+
+      spawnSuperCookie(){
+        setTimeout(()=>{
+          if(!this.discountActive){
+            this.dom.superCookie.style.display='block';
+            setTimeout(()=> this.dom.superCookie.style.display='none',8000);
+          }
+          this.spawnSuperCookie();
+        }, Math.random()*30000+30000);
+      }
+
+      buildShop(){
+        this.dom.shopEl.innerHTML='';
+        this.items.forEach((item,i)=>{
+          const div=document.createElement('div');
+          div.className='shop-item';
+          div.innerHTML=`<div>${item.emoji} ${item.name} <span style="color:#999">x${item.owned}</span></div>
+          <div><b>${formatNumber(item.cost)}</b> 🍪</div>`;
+          div.addEventListener('click',()=>this.buyItem(i));
+          this.dom.shopEl.appendChild(div);
+        });
+      }
+
+      buildAchievements(){
+        this.dom.achievementsListEl.innerHTML='';
+        this.achievements.forEach(ach => {
+          const div = document.createElement('div');
+          const isNew = ach.unlocked && this.unlockedAchievementsQueue.includes(ach);
+
+          div.className = `achievement-item ${ach.unlocked ? 'unlocked' : 'locked'}`;
+          div.innerHTML = `
+            <div class="ach-icon">${ach.unlocked ? '🏆' : '❓'}</div>
+            <div>
+              <div class="ach-name">${ach.unlocked ? ach.name : '???'} ${isNew ? '✨' : ''}</div>
+              <div class="ach-desc">${ach.unlocked ? ach.desc : 'Unlock this to see the description.'}</div>
+            </div>
+          `;
+          this.dom.achievementsListEl.appendChild(div);
+        });
+      }
+
+      updateUI(){
+        this.dom.scoreEl.textContent = `Cookies: ${formatNumber(this.cookies)}`;
+        this.dom.cpsEl.textContent = `Cookies per second: ${formatNumber(this.totalCPS)}`;
+        const shopItems = this.dom.shopEl.querySelectorAll('.shop-item');
+        this.items.forEach((item,i)=>{
+          const cost=this.discountActive?Math.floor(item.cost/2):item.cost;
+          const el=shopItems[i];
+          el.querySelector('b').textContent=formatNumber(cost);
+          el.querySelector('span').textContent=`x${item.owned}`;
+          if(this.cookies>=cost) el.classList.add('affordable');
+          else el.classList.remove('affordable');
+        });
+      }
+
+      startLoops(){
+        setInterval(()=>{
+          this.addCookie(this.totalCPS);
+          this.checkAchievements(); // Check achievements every second on CPS update
+          this.saveGame(); // Autosave every second
+        },1000);
+        this.spawnSuperCookie();
+      }
+
+      saveGame(show=false){
+        const save={
+          version:GAME_VERSION,
+          cookies:this.cookies,
+          stats: this.stats, // Save new stats
+          achievements: this.achievements.map(a => a.unlocked), // Save only unlocked status
+          items:this.items.map(i=>({owned:i.owned,cost:i.cost}))
+        };
+        localStorage.setItem(SAVE_KEY,JSON.stringify(save));
+        if(show) alert('Game saved!');
+      }
+
+      loadGame(show=false){
+        const data=localStorage.getItem(SAVE_KEY);
+        if(!data){ if(show) alert('No saved game.'); return; }
+        const s=JSON.parse(data);
+        
+        // Load Core Stats
+        this.cookies=s.cookies||0;
+
+        // Load Stats for Achievements
+        this.stats.totalClicks = s.stats?.totalClicks || 0;
+        this.stats.totalCookiesEarned = s.stats?.totalCookiesEarned || 0;
+
+        // Load Achievements
+        if(s.achievements && s.achievements.length === this.achievements.length){
+          s.achievements.forEach((unlocked, i) => {
+            if(this.achievements[i]) this.achievements[i].unlocked = unlocked;
+          });
+        }
+
+        // Load Items
+        s.items.forEach((d,i)=>{
+          if(this.items[i]){ this.items[i].owned=d.owned; this.items[i].cost=d.cost; }
+        });
+
+        this.updateUI();
+        this.buildAchievements();
+        if(show) alert('Game loaded!');
+      }
+
+      resetGame(){
+        if(confirm('Reset everything?')){
+          localStorage.removeItem(SAVE_KEY);
+          location.reload();
+        }
+      }
+    }
+
+    document.addEventListener('DOMContentLoaded',()=> new CookiePuncherGame());
+  </script>
+</body>
+</html>
